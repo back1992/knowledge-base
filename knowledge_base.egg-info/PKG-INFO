@@ -1,9 +1,0 @@
-Metadata-Version: 2.4
-Name: knowledge-base
-Version: 1.0.0
-Summary: Extract structured knowledge from PDFs: terms, definitions, summaries, relationships, flashcards
-Requires-Python: >=3.10
-Requires-Dist: PyMuPDF<2.0,>=1.24
-Provides-Extra: llm
-Requires-Dist: openai<2.0,>=1.0; extra == "llm"
-Requires-Dist: httpx<1.0,>=0.25; extra == "llm"
