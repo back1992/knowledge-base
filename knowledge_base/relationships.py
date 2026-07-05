@@ -66,8 +66,12 @@ class RelationshipExtractor:
                 target = match.group(2).strip()
 
                 # Filter by known terms if provided
+                # Require BOTH source and target to be known terms
                 if terms:
-                    if source not in terms and target not in terms:
+                    if source not in terms or target not in terms:
+                        continue
+                    # Also skip if source == target
+                    if source == target:
                         continue
 
                 # Get context
@@ -81,6 +85,28 @@ class RelationshipExtractor:
                     relation_type=relation_type,
                     description=description,
                 ))
+
+
+        # Co-occurrence based extraction (fallback)
+        # If two terms appear in the same sentence, they're likely related
+        if terms:
+            sentences = text.split('。')
+            for sentence in sentences:
+                found_terms = [t for t in terms if t in sentence]
+                # If 2+ terms in same sentence, create relationships
+                if len(found_terms) >= 2:
+                    # Create relationships between all pairs
+                    for i, source in enumerate(found_terms):
+                        for target in found_terms[i+1:]:
+                            # Avoid duplicate with regex-extracted relationships
+                            key = (source, target, 'related_to')
+                            if key not in {(r.source, r.target, r.relation_type) for r in relationships}:
+                                relationships.append(Relationship(
+                                    source=source,
+                                    target=target,
+                                    relation_type='related_to',
+                                    description=sentence.strip()[:100],
+                                ))
 
         # Deduplicate
         seen = set()
